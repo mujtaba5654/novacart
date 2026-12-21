@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String                @id @default(cuid())
+  name                 String
+  email                String                @unique
+  passwordHash         String
+  role                 String                @default("CUSTOMER")
+  isActive             Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  orders               Order[]
+  statusHistory        OrderStatusHistory[]
+  inventoryAdjustments InventoryAdjustment[]
+  couponsCreated       Coupon[]              @relation("CouponCreator")
+  reviews              ProductReview[]       @relation("ReviewAuthor")
+  reviewsModerated     ProductReview[]       @relation("ReviewModerator")
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  slug     String    @unique
+  products Product[]
+}
+
+model Product {
+  id                String                @id @default(cuid())
+  name              String
+  slug              String                @unique
+  description       String
+  priceCents        Int
+  currency          String                @default("USD")
+  imageUrl          String
+  categoryId        String
+  category          Category              @relation(fields: [categoryId], references: [id])
+  isAvailable       Boolean               @default(true)
+  isFeatured        Boolean               @default(false)
+  stockQuantity     Int                   @default(0)
+  lowStockThreshold Int                   @default(5)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  orderItems        OrderItem[]
+  adjustments       InventoryAdjustment[]
+  reviews           ProductReview[]
+}
+
+model Order {
+  id                  String               @id @default(cuid())
+  orderRef            String               @unique
+  userId              String?
+  user                User?                @relation(fields: [userId], references: [id])
+  customerName        String
+  email               String
+  phone               String
+  addressLine1        String
+  addressLine2        String?
+  city                String
+  postalCode          String
+  notes               String?
+  subtotalCents       Int
+  totalCents          Int
+  currency            String               @default("USD")
+  status              String               @default("PENDING")
+  couponId            String?
+  coupon              Coupon?              @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  couponDiscountCents Int                  @default(0)
+  couponCodeSnapshot  String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  items               OrderItem[]
+  statusHistory       OrderStatusHistory[]
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product @relation(fields: [productId], references: [id])
+  productName    String
+  unitPriceCents Int
+  quantity       Int
+  lineTotalCents Int
+}
+
+model OrderStatusHistory {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actorId    String
+  actor      User     @relation(fields: [actorId], references: [id])
+  fromStatus String
+  toStatus   String
+  createdAt  DateTime @default(now())
+}
+
+model InventoryAdjustment {
+  id               String   @id @default(cuid())
+  productId        String
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  actorId          String?
+  actor            User?    @relation(fields: [actorId], references: [id])
+  previousQuantity Int
+  newQuantity      Int
+  delta            Int
+  reason           String?
+  createdAt        DateTime @default(now())
+}
+
+model Coupon {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  type        String
+  value       Int
+  startsAt    DateTime
+  endsAt      DateTime
+  usageLimit  Int?
+  usageCount  Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdById String
+  creator     User     @relation("CouponCreator", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orders      Order[]
+}
+
+model ProductReview {
+  id            String    @id @default(cuid())
+  productId     String
+  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId        String?
+  user          User?     @relation("ReviewAuthor", fields: [userId], references: [id])
+  reviewerName  String
+  rating        Int
+  comment       String
+  status        String    @default("PENDING")
+  moderatedById String?
+  moderator     User?     @relation("ReviewModerator", fields: [moderatedById], references: [id])
+  moderatedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
