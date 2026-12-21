@@ -73,8 +73,8 @@ export async function findProducts(query: ProductQuery = {}) {
     ...(query.q
       ? {
           OR: [
-            { name: { contains: query.q } },
-            { description: { contains: query.q } },
+            { name: { contains: query.q, mode: "insensitive" as const } },
+            { description: { contains: query.q, mode: "insensitive" as const } },
           ],
         }
       : {}),
@@ -141,9 +141,9 @@ function adminProductWhere(query: AdminProductQuery): Prisma.ProductWhereInput {
     ...(search
       ? {
           OR: [
-            { name: { contains: search } },
-            { slug: { contains: search } },
-            { description: { contains: search } },
+            { name: { contains: search, mode: "insensitive" } },
+            { slug: { contains: search, mode: "insensitive" } },
+            { description: { contains: search, mode: "insensitive" } },
           ],
         }
       : {}),

@@ -16,8 +16,8 @@ export async function findCustomers(query: CustomerQuery) {
     ...(search
       ? {
           OR: [
-            { name: { contains: search } },
-            { email: { contains: search } },
+            { name: { contains: search, mode: "insensitive" } },
+            { email: { contains: search, mode: "insensitive" } },
           ],
         }
       : {}),

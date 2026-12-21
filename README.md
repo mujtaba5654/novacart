@@ -1,7 +1,7 @@
 # NovaCart
 
 A practical, responsive student e-commerce project built with Next.js 14 (App Router), TypeScript,
-Tailwind CSS, Prisma, and SQLite. Visitors can browse and search products, manage a cart, and place
+Tailwind CSS, Prisma, and PostgreSQL. Visitors can browse and search products, manage a cart, and place
 a demo order. Registered customers can sign in and review products. Staff use a role-based
 Advanced Admin Panel to run the store.
 
@@ -49,13 +49,13 @@ Admin mutations also reject cross-origin requests (same-origin/CSRF check).
 
 ## Getting started (local)
 
-Requires Node.js 20+.
+Requires Node.js 20+ and a PostgreSQL database. A free Neon database works; use a separate one
+from production (ADR-005).
 
 ```bash
-npm install
-cp .env.example .env        # then edit values; .env* files are git-ignored
-npm run db:generate
-npm run db:migrate
+npm install                 # also runs prisma generate
+cp .env.example .env        # set DATABASE_URL / DATABASE_URL_UNPOOLED; .env* is git-ignored
+npm run db:migrate          # applies prisma/migrations to your database
 npm run db:seed
 npm run dev
 ```
@@ -87,15 +87,13 @@ E2E notes:
   reviews, and change one product's stock). Run them against a local/disposable database only,
   and re-run `npm run db:seed` if demo data drifts.
 
-## Deployment
+## Deployment (Vercel + Neon)
 
-Do not deploy the local SQLite file: serverless hosts such as Vercel have an ephemeral filesystem.
-A hosted deployment needs a persistent hosted database in `DATABASE_URL` and real secrets in the
-host's environment settings (never in Git). Per
-[ADR-004](history/adr/ADR-004-deployment-and-data-persistence-strategy.md), switching the Prisma
-provider is a separate, approved follow-up — see the proposed
-[deployment & database migration plan](specs/002-advanced-admin-panel/deployment-migration-plan.md)
-and the checklist in the quickstart.
+The app uses PostgreSQL on Neon ([ADR-005](history/adr/ADR-005-postgresql-on-neon-for-vercel.md)).
+On Vercel, the `vercel-build` script runs `prisma generate`, applies migrations with
+`prisma migrate deploy`, and then builds. Secrets live only in Vercel's environment settings.
+Step-by-step guide: [`specs/002-advanced-admin-panel/vercel-deployment-guide.md`](specs/002-advanced-admin-panel/vercel-deployment-guide.md).
+Background and rollback: [deployment & database migration plan](specs/002-advanced-admin-panel/deployment-migration-plan.md).
 
 ## Project structure
 

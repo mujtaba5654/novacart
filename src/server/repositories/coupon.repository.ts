@@ -27,7 +27,7 @@ export async function findCoupons(options: {
   const search = options.q?.trim();
   const now = new Date();
   const where: Prisma.CouponWhereInput = {
-    ...(search ? { code: { contains: search.toUpperCase() } } : {}),
+    ...(search ? { code: { contains: search.toUpperCase(), mode: "insensitive" } } : {}),
     ...(options.status === "ACTIVE" ? { isActive: true, endsAt: { gte: now } } : {}),
     ...(options.status === "INACTIVE" ? { isActive: false } : {}),
     ...(options.status === "EXPIRED" ? { endsAt: { lt: now } } : {}),

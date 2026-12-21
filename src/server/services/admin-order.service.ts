@@ -159,9 +159,9 @@ function buildWhere(options: AdminOrderListOptions): Prisma.OrderWhereInput {
   const q = options.q?.trim();
   if (q) {
     where.OR = [
-      { orderRef: { contains: q } },
-      { customerName: { contains: q } },
-      { email: { contains: q } },
+      { orderRef: { contains: q, mode: "insensitive" } },
+      { customerName: { contains: q, mode: "insensitive" } },
+      { email: { contains: q, mode: "insensitive" } },
     ];
   }
 

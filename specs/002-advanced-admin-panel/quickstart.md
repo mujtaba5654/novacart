@@ -6,10 +6,11 @@ This feature upgrades the existing NovaCart app in place. Use the existing repos
 
 ## 1. Setup (local)
 
+> **Since ADR-005 (branch `003-postgres-deployment`) the database is PostgreSQL.** Set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` in `.env` to a non-production PostgreSQL/Neon database before running the commands below. The older SQLite notes in this file describe feature 002 as it was verified on 2026-12-21.
+
 ```bash
-npm install
-cp .env.example .env.local   # or use existing .env; never commit secrets
-npm run db:generate
+npm install                  # also runs prisma generate
+cp .env.example .env         # never commit secrets
 npm run db:migrate
 npm run db:seed
 npm run dev

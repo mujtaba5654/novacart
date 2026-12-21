@@ -32,9 +32,9 @@ export async function findReviews(query: ReviewQuery, client: Client = prisma) {
     ...(query.status && query.status !== "ALL" ? { status: query.status } : {}),
     ...(search ? {
       OR: [
-        { reviewerName: { contains: search } },
-        { comment: { contains: search } },
-        { product: { name: { contains: search } } },
+        { reviewerName: { contains: search, mode: "insensitive" } },
+        { comment: { contains: search, mode: "insensitive" } },
+        { product: { name: { contains: search, mode: "insensitive" } } },
       ],
     } : {}),
   };

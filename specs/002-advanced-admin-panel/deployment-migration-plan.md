@@ -1,8 +1,16 @@
 # Deployment & Database Migration Plan (proposal — not applied)
 
 **Feature**: 002-advanced-admin-panel · **Governed by**: [ADR-004](../../history/adr/ADR-004-deployment-and-data-persistence-strategy.md)
-**Status**: Proposed, awaiting owner approval. No provider, schema, migration or environment change
-has been made. ADR-004 keeps the provider switch out of feature 002; this document is the
+**Status**: Approved 2026-12-21 and recorded in [ADR-005](../../history/adr/ADR-005-postgresql-on-neon-for-vercel.md). Phases A (code) and B (local checks) are implemented on branch `003-postgres-deployment`. Phases C and D are the owner's Vercel/Neon steps in [`vercel-deployment-guide.md`](vercel-deployment-guide.md).
+Phase B results (2026-12-21, local throwaway PostgreSQL via `embedded-postgres`):
+- `prisma migrate deploy` applied the baseline.
+- `prisma migrate diff` found no drift against the schema.
+- The seed succeeded.
+- `npx tsc --noEmit` is clean, unit tests pass 47/47, lint has 0 errors, and the production build passes.
+- Playwright e2e passed 20/20 on two runs against `next start`.
+- Storefront search returned the same product for `aurora`, `AURORA` and `Aurora`.
+
+The original proposal follows. ADR-004 keeps the provider switch out of feature 002; this document is the
 "separate migration plan and verification pass" that ADR-004 and `quickstart.md` §7 require.
 
 ## 1. Current state (verified 2026-12-21)

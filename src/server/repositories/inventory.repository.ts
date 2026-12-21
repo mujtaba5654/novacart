@@ -47,7 +47,7 @@ export async function findInventoryProducts(
 ): Promise<{ items: InventoryProductRecord[]; total: number }> {
   const search = options.q?.trim();
   const where: Prisma.ProductWhereInput = {
-    ...(search ? { OR: [{ name: { contains: search } }, { slug: { contains: search } }] } : {}),
+    ...(search ? { OR: [{ name: { contains: search, mode: "insensitive" } }, { slug: { contains: search, mode: "insensitive" } }] } : {}),
     ...(options.lowStockOnly ? { isAvailable: true } : {}),
   };
 
